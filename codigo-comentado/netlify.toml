@@ -1,0 +1,177 @@
+# ============================================================================
+# NETLIFY.TOML — Archivo de configuracion de Netlify
+# ============================================================================
+# Este archivo le dice a Netlify COMO desplegar y configurar la aplicacion.
+# Netlify lo lee automaticamente cuando detecta el archivo en la raiz del proyecto.
+# Usa formato TOML (Tom's Obvious, Minimal Language) — similar a INI pero mas potente.
+# ============================================================================
+
+
+# --- SECCION [build] ---
+# Le dice a Netlify QUE carpetas usar y QUE comando ejecutar al desplegar.
+[build]
+  # "publish" = la carpeta que contiene los archivos que el usuario va a ver (HTML, CSS, JS, imagenes).
+  # Netlify toma TODO lo que hay en esta carpeta y lo sube a su CDN global.
+  publish = "public"
+
+  # "functions" = la carpeta donde estan las funciones serverless (codigo backend).
+  # Netlify las despliega como AWS Lambda functions automaticamente.
+  functions = "netlify/functions"
+
+
+# --- SECCION [dev] ---
+# Configuracion para desarrollo local cuando ejecutas "netlify dev".
+# Simula el entorno de produccion en tu maquina.
+[dev]
+  publish = "public"
+  functions = "netlify/functions"
+  port = 3456   # Puerto donde corre el servidor local
+
+
+# --- SECCION [[headers]] ---
+# Headers HTTP que Netlify agrega a TODAS las respuestas.
+# Los dobles corchetes [[...]] significan que puede haber multiples bloques de este tipo.
+# "for" indica a que rutas aplican estos headers ("/*" = todas las rutas).
+#
+# Estos headers son de SEGURIDAD y cumplen con el estandar ES0902 (Vu7 y Vu10).
+[[headers]]
+  for = "/*"   # Aplica a todas las URLs del sitio
+  [headers.values]
+
+    # X-Frame-Options: Evita que alguien meta tu sitio dentro de un <iframe>.
+    # Esto previene ataques de "clickjacking" (engañar al usuario para que haga clic en algo oculto).
+    # "DENY" = prohibido siempre. Nadie puede mostrar esta pagina dentro de un iframe.
+    X-Frame-Options = "DENY"
+
+    # X-Content-Type-Options: Evita que el navegador "adivine" el tipo de archivo.
+    # Sin esto, un navegador podria interpretar un archivo de texto como JavaScript y ejecutarlo.
+    # "nosniff" = el navegador debe respetar el Content-Type que el servidor dice.
+    X-Content-Type-Options = "nosniff"
+
+    # X-XSS-Protection: Activa el filtro anti-XSS (Cross-Site Scripting) del navegador.
+    # XSS es cuando un atacante inyecta codigo JavaScript malicioso en tu pagina.
+    # "1; mode=block" = si detecta XSS, bloquea la pagina entera en vez de intentar limpiarla.
+    X-XSS-Protection = "1; mode=block"
+
+    # Referrer-Policy: Controla cuanta informacion se envia en el header "Referer" al navegar a otro sitio.
+    # El Referer le dice al sitio destino desde donde viniste.
+    # "strict-origin-when-cross-origin" = solo envia el dominio (no la URL completa) a otros sitios.
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+    # Strict-Transport-Security (HSTS): Le dice al navegador que SIEMPRE use HTTPS, nunca HTTP.
+    # "max-age=31536000" = durante 1 año (en segundos). "includeSubDomains" = aplica a subdominios.
+    # Esto cumple con Vu2 (datos no en texto plano).
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+
+    # Permissions-Policy: Controla que APIs del navegador puede usar la pagina.
+    # "camera=()" = la pagina NO puede usar la camara.
+    # "microphone=()" = la pagina NO puede usar el microfono.
+    # "geolocation=(self)" = la pagina SI puede usar geolocalizacion, pero solo desde su propio dominio.
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
+
+    # Content-Security-Policy (CSP): La politica de seguridad mas importante.
+    # Define de donde la pagina tiene permitido cargar recursos.
+    # - default-src 'self' → por defecto, solo desde el mismo dominio
+    # - script-src 'self' 'unsafe-inline' → scripts solo del mismo dominio + scripts inline (el <script> en el HTML)
+    # - style-src 'self' 'unsafe-inline' https://fonts.googleapis.com → estilos + Google Fonts
+    # - font-src 'self' https://fonts.gstatic.com → fuentes de Google
+    # - img-src 'self' data: https://*.tile.openstreetmap.org → imagenes del dominio + mapas (si se usan)
+    # - connect-src 'self' → peticiones AJAX solo al mismo dominio (al proxy)
+    # - frame-ancestors 'none' → nadie puede embeber esta pagina (refuerza X-Frame-Options)
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org; connect-src 'self'; frame-ancestors 'none'"
+
+
+# ============================================================================
+# REDIRECTS — Mapeo de URLs amigables a funciones serverless
+# ============================================================================
+# Cuando el navegador pide "/api/geocoder", Netlify internamente lo redirige
+# a "/.netlify/functions/proxy/geocoder" (la funcion serverless).
+#
+# "status = 200" significa que es un redirect INTERNO (rewrite), no una
+# redireccion HTTP visible. El usuario nunca ve la URL interna.
+#
+# "query = {direccion = ":direccion"}" indica que el parametro se pasa tal cual.
+# ============================================================================
+
+[[redirects]]
+  from = "/api/geocoder"
+  to = "/.netlify/functions/proxy/geocoder"
+  status = 200
+  query = {direccion = ":direccion"}
+
+[[redirects]]
+  from = "/api/callejero"
+  to = "/.netlify/functions/proxy/callejero"
+  status = 200
+  query = {calle = ":calle"}
+
+# Los demas endpoints no necesitan "query" porque URLSearchParams se pasan automaticamente
+[[redirects]]
+  from = "/api/normalizar"
+  to = "/.netlify/functions/proxy/normalizar"
+  status = 200
+
+[[redirects]]
+  from = "/api/parcela"
+  to = "/.netlify/functions/proxy/parcela"
+  status = 200
+
+[[redirects]]
+  from = "/api/geometria"
+  to = "/.netlify/functions/proxy/geometria"
+  status = 200
+
+[[redirects]]
+  from = "/api/smp"
+  to = "/.netlify/functions/proxy/smp"
+  status = 200
+
+[[redirects]]
+  from = "/api/pm"
+  to = "/.netlify/functions/proxy/pm"
+  status = 200
+
+[[redirects]]
+  from = "/api/mixtura"
+  to = "/.netlify/functions/proxy/mixtura"
+  status = 200
+
+[[redirects]]
+  from = "/api/edificabilidad"
+  to = "/.netlify/functions/proxy/edificabilidad"
+  status = 200
+
+[[redirects]]
+  from = "/api/categorias"
+  to = "/.netlify/functions/proxy/categorias"
+  status = 200
+
+[[redirects]]
+  from = "/api/rubros"
+  to = "/.netlify/functions/proxy/rubros"
+  status = 200
+
+[[redirects]]
+  from = "/api/referencias"
+  to = "/.netlify/functions/proxy/referencias"
+  status = 200
+
+[[redirects]]
+  from = "/api/buscar"
+  to = "/.netlify/functions/proxy/buscar"
+  status = 200
+
+[[redirects]]
+  from = "/api/getCategorias"
+  to = "/.netlify/functions/proxy/getCategorias"
+  status = 200
+
+[[redirects]]
+  from = "/api/getObjectContent"
+  to = "/.netlify/functions/proxy/getObjectContent"
+  status = 200
+
+[[redirects]]
+  from = "/api/reverseGeocoderLugares"
+  to = "/.netlify/functions/proxy/reverseGeocoderLugares"
+  status = 200

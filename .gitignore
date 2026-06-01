@@ -1,0 +1,8 @@
+node_modules/
+.netlify/
+.env
+.local-server*.log
+.claude/
+desktop.ini
+*.bak
+netlify 2.toml

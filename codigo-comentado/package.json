@@ -1,0 +1,28 @@
+{
+  "_COMENTARIO_1": "Este archivo es el 'DNI' del proyecto. Le dice a Node.js como se llama el proyecto, que version tiene, y que necesita para funcionar.",
+
+  "name": "epok-tools",
+  "_COMENTARIO_name": "Nombre interno del proyecto. Se usa cuando alguien lo instala como paquete (en este caso no aplica, pero es obligatorio).",
+
+  "version": "2.1.0",
+  "_COMENTARIO_version": "Version del proyecto siguiendo el formato 'semver': MAJOR.MINOR.PATCH. 2.1.0 significa version menor 1 dentro de la version mayor 2.",
+
+  "description": "Herramientas de consulta catastral y geográfica para CABA",
+  "_COMENTARIO_description": "Descripcion en texto libre. Aparece si publicas el paquete en npm.",
+
+  "scripts": {
+    "dev": "netlify dev",
+    "_COMENTARIO_dev": "Ejecuta 'netlify dev' que levanta un servidor local que simula el entorno de produccion de Netlify (con las functions incluidas).",
+
+    "dev:local": "node server.js",
+    "_COMENTARIO_dev_local": "Ejecuta el servidor local simplificado (server.js). No necesita Netlify CLI instalado.",
+
+    "build": "echo 'No build step needed'",
+    "_COMENTARIO_build": "Netlify ejecuta este comando antes de publicar. Como no usamos React ni compilamos nada, simplemente no hace nada."
+  },
+
+  "dependencies": {
+    "@netlify/functions": "^2.4.0"
+  },
+  "_COMENTARIO_dependencies": "Librerias externas que el proyecto necesita. Solo necesitamos '@netlify/functions' para que las funciones serverless funcionen. El ^ significa 'version 2.4.0 o superior compatible'."
+}

@@ -1,0 +1,102 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+[dev]
+  publish = "public"
+  functions = "netlify/functions"
+  port = 3456
+
+# --- Vu7: Security headers ---
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    X-XSS-Protection = "1; mode=block"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org; connect-src 'self'; frame-ancestors 'none'"
+
+[[redirects]]
+  from = "/api/geocoder"
+  to = "/.netlify/functions/proxy/geocoder"
+  status = 200
+  query = {direccion = ":direccion"}
+
+[[redirects]]
+  from = "/api/callejero"
+  to = "/.netlify/functions/proxy/callejero"
+  status = 200
+  query = {calle = ":calle"}
+
+[[redirects]]
+  from = "/api/normalizar"
+  to = "/.netlify/functions/proxy/normalizar"
+  status = 200
+
+[[redirects]]
+  from = "/api/parcela"
+  to = "/.netlify/functions/proxy/parcela"
+  status = 200
+
+[[redirects]]
+  from = "/api/geometria"
+  to = "/.netlify/functions/proxy/geometria"
+  status = 200
+
+[[redirects]]
+  from = "/api/smp"
+  to = "/.netlify/functions/proxy/smp"
+  status = 200
+
+[[redirects]]
+  from = "/api/pm"
+  to = "/.netlify/functions/proxy/pm"
+  status = 200
+
+[[redirects]]
+  from = "/api/mixtura"
+  to = "/.netlify/functions/proxy/mixtura"
+  status = 200
+
+[[redirects]]
+  from = "/api/edificabilidad"
+  to = "/.netlify/functions/proxy/edificabilidad"
+  status = 200
+
+[[redirects]]
+  from = "/api/categorias"
+  to = "/.netlify/functions/proxy/categorias"
+  status = 200
+
+[[redirects]]
+  from = "/api/rubros"
+  to = "/.netlify/functions/proxy/rubros"
+  status = 200
+
+[[redirects]]
+  from = "/api/referencias"
+  to = "/.netlify/functions/proxy/referencias"
+  status = 200
+
+[[redirects]]
+  from = "/api/buscar"
+  to = "/.netlify/functions/proxy/buscar"
+  status = 200
+
+[[redirects]]
+  from = "/api/getCategorias"
+  to = "/.netlify/functions/proxy/getCategorias"
+  status = 200
+
+[[redirects]]
+  from = "/api/getObjectContent"
+  to = "/.netlify/functions/proxy/getObjectContent"
+  status = 200
+
+[[redirects]]
+  from = "/api/reverseGeocoderLugares"
+  to = "/.netlify/functions/proxy/reverseGeocoderLugares"
+  status = 200

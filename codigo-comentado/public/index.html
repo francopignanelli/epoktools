@@ -1,0 +1,1744 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <!--
+    FRONTEND COMPLETO DE LA APP
+    --------------------------------------------------------------------------
+    Este archivo contiene:
+    1. HTML: estructura visual
+    2. CSS: estilos
+    3. JavaScript: logica de negocio del frontend
+  -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAGO - EPOK Tools</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  >
+  <style>
+    /* Sistema visual compartido */
+    :root {
+      --bg: #0a0b0f;
+      --bg2: #12131a;
+      --surface: #181924;
+      --surface2: #22243a;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-h: rgba(255, 255, 255, 0.16);
+      --accent: #00e5a0;
+      --accent-dim: rgba(0, 229, 160, 0.1);
+      --accent-glow: rgba(0, 229, 160, 0.28);
+      --running: #5b8cff;
+      --rose: #ff6b6b;
+      --warn: #ffc145;
+      --text: #e8e9ed;
+      --dim: rgba(232, 233, 237, 0.5);
+      --muted: rgba(232, 233, 237, 0.22);
+      --sky: #00e5a0;
+      --indigo: #5b8cff;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius: 14px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Navegacion principal */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 11, 15, 0.88);
+      backdrop-filter: blur(24px) saturate(1.4);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 28px;
+      height: 56px;
+    }
+
+    .nav-center {
+      display: none;
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .logo {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .logo-img {
+      height: 24px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .logo-sub {
+      color: var(--dim);
+      font-weight: 400;
+      letter-spacing: 1px;
+      font-size: 12px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .tab {
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      color: var(--dim);
+      cursor: pointer;
+      border: none;
+      background: none;
+      white-space: nowrap;
+      font-family: var(--font-body);
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab.active {
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* Contenedor general y paginas tipo SPA */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 24px 100px;
+    }
+
+    .page {
+      display: none;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--dim);
+      font-size: 14px;
+      margin-bottom: 28px;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .field {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 16px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: rgba(0, 229, 160, 0.4);
+      box-shadow: 0 0 0 3px rgba(0, 229, 160, 0.08);
+    }
+
+    .field input::placeholder {
+      color: var(--muted);
+    }
+
+    .field select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='rgba(232,233,237,0.4)'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 22px;
+      border-radius: 9px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0a0b0f;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 22px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(0, 229, 160, 0.35);
+      background: var(--accent-dim);
+    }
+
+    .btn-toggle {
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--dim);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-body);
+      transition: all 0.2s;
+    }
+
+    .btn-toggle.active {
+      color: var(--accent);
+      border-color: rgba(0, 229, 160, 0.35);
+      background: var(--accent-dim);
+    }
+
+    /* Tarjetas de salida */
+    .result {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      animation: fadeUp 0.3s ease;
+      position: relative;
+    }
+
+    .result::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .result-header {
+      padding: 13px 20px;
+      background: var(--bg2);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-body {
+      padding: 20px;
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kv:last-child {
+      border: none;
+    }
+
+    .kv-key {
+      color: var(--dim);
+      font-size: 13px;
+      font-weight: 400;
+    }
+
+    .kv-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: right;
+      max-width: 60%;
+      word-break: break-all;
+    }
+
+    .kv-val.highlight {
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .smp-big {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+
+    .smp-big .block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 24px;
+      text-align: center;
+      min-width: 90px;
+    }
+
+    .smp-big .lbl {
+      font-size: 10px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .smp-big .val {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .range-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .range-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .json-toggle {
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      margin-top: 8px;
+      font-family: var(--font-body);
+    }
+
+    .json-box {
+      display: none;
+      margin-top: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      max-height: 200px;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--dim);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px;
+      color: var(--dim);
+      font-size: 13px;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(0, 229, 160, 0.15);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .error-msg {
+      padding: 14px 20px;
+      background: rgba(255, 107, 107, 0.07);
+      border: 1px solid rgba(255, 107, 107, 0.22);
+      border-radius: 10px;
+      color: var(--rose);
+      font-size: 13px;
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+
+    .suggest-list {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: var(--surface2);
+      border: 1px solid var(--border-h);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .suggest-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 11px 16px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: var(--font-body);
+      transition: background 0.15s;
+    }
+
+    .suggest-item:hover {
+      background: var(--accent-dim);
+    }
+
+    .suggest-main {
+      display: block;
+      font-weight: 600;
+    }
+
+    .suggest-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--dim);
+      font-family: var(--font-mono);
+    }
+
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(10, 11, 15, 0.97);
+      backdrop-filter: blur(24px);
+      border-top: 1px solid var(--border);
+      height: 62px;
+    }
+
+    .bnav-inner {
+      display: flex;
+      height: 100%;
+    }
+
+    .bottom-nav .tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border: none;
+      background: none;
+      border-radius: 0;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      transition: color 0.15s;
+    }
+
+    .bottom-nav .tab svg {
+      opacity: 0.45;
+      transition: opacity 0.15s;
+    }
+
+    .bottom-nav .tab.active {
+      color: var(--accent);
+    }
+
+    .bottom-nav .tab.active svg {
+      opacity: 1;
+    }
+
+    .bottom-nav .tab:active {
+      background: rgba(0, 229, 160, 0.05);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      nav {
+        padding: 0 16px;
+      }
+
+      .nav-center {
+        display: none;
+      }
+
+      nav .tabs {
+        display: none;
+      }
+
+      .bottom-nav {
+        display: block;
+      }
+
+      .container {
+        padding: 32px 16px 90px;
+      }
+
+      .kv {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .kv-val {
+        max-width: 100%;
+        text-align: left;
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">
+      <img src="logo.png" alt="" class="logo-img">
+      MAGO
+      <span class="logo-sub">/ EPOK Tools</span>
+      <span style="font-size: 10px; font-weight: 600; letter-spacing: .5px; color: var(--muted); -webkit-text-fill-color: var(--muted);">v2.1</span>
+    </div>
+    <div class="nav-center">HERRAMIENTAS &middot; GCBA</div>
+    <div class="tabs" id="navTabs">
+      <button class="tab active" data-page="smp">SMP</button>
+      <button class="tab" data-page="edif">Edificabilidad</button>
+      <button class="tab" data-page="usos">Usos</button>
+      <button class="tab" data-page="docs">Documentacion</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!--
+      PAGINA 1: Direccion -> SMP
+      Busca una direccion, valida calle y altura, y resuelve el SMP.
+    -->
+    <div class="page active" id="page-smp">
+      <h2>Direccion &rarr; SMP</h2>
+      <p class="subtitle">Obtene Seccion, Manzana y Parcela a partir de una direccion de CABA</p>
+      <div class="field">
+        <label>Direccion</label>
+        <input id="smpDireccion" placeholder="Ej: Yatay 22, 22 Yatay, Av. Corrientes 2400" autocomplete="off">
+        <div class="suggest-list hidden" id="smpSuggestions"></div>
+      </div>
+      <button class="btn btn-primary" onclick="buscarSMP()">Buscar SMP</button>
+      <div id="smpResult"></div>
+    </div>
+
+    <!--
+      PAGINA 2: Edificabilidad
+      Puede operar por direccion o por SMP directo.
+    -->
+    <div class="page" id="page-edif">
+      <h2>Edificabilidad</h2>
+      <p class="subtitle">Consulta edificabilidad, mixtura, proteccion patrimonial y mas para una parcela</p>
+      <div style="display: flex; gap: 6px; margin-bottom: 20px;">
+        <button class="btn-toggle active" onclick="toggleEdifMode('dir')" id="edifModeDir">Por Direccion</button>
+        <button class="btn-toggle" onclick="toggleEdifMode('smp')" id="edifModeSmp">Por SMP</button>
+      </div>
+      <div id="edifInputDir">
+        <div class="field">
+          <label>Direccion</label>
+          <input id="edifDireccion" placeholder="Ej: Yatay 22, 22 Yatay, Av. Corrientes 2400" autocomplete="off">
+          <div class="suggest-list hidden" id="edifSuggestions"></div>
+        </div>
+      </div>
+      <div id="edifInputSmp" class="hidden">
+        <div class="field">
+          <label>SMP</label>
+          <input id="edifSmp" placeholder="Ej: 017-001-036D">
+        </div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn btn-primary" onclick="buscarEdif()">Consultar</button>
+        <button class="btn btn-ghost" id="edifCopyBtn" style="display: none;">Copiar SMP</button>
+        <button class="btn btn-ghost" id="edifUsosBtn" style="display: none;">Ver usos &rarr;</button>
+      </div>
+      <div id="edifResult"></div>
+    </div>
+
+    <!--
+      PAGINA 3: Usos
+      Flujo en tres pasos:
+      1. Resolver SMP y mixtura
+      2. Elegir categoria
+      3. Elegir rubro y ver referencias
+    -->
+    <div class="page" id="page-usos">
+      <h2>Consulta de Usos</h2>
+      <p class="subtitle">Verifica si un rubro esta permitido en una parcela segun el Codigo Urbanistico</p>
+      <div style="display: flex; gap: 6px; margin-bottom: 20px;">
+        <button class="btn-toggle active" onclick="toggleUsosMode('dir')" id="usosModeDir">Por Direccion</button>
+        <button class="btn-toggle" onclick="toggleUsosMode('smp')" id="usosModeSmp">Por SMP</button>
+      </div>
+      <div id="usosInputDir">
+        <div class="field">
+          <label>1. Direccion</label>
+          <input id="usosDireccion" placeholder="Ej: Yatay 22, 22 Yatay, Av. Corrientes 2400" autocomplete="off">
+          <div class="suggest-list hidden" id="usosSuggestions"></div>
+          <button class="btn btn-primary" onclick="usosPaso1()" style="margin-top: 10px;">Consultar</button>
+        </div>
+      </div>
+      <div id="usosInputSmp" class="hidden">
+        <div class="field">
+          <label>1. SMP</label>
+          <div style="display: flex; gap: 10px;">
+            <input id="usosSmP" placeholder="Ej: 017-022-018">
+            <button class="btn btn-primary" onclick="usosPaso1()">Consultar</button>
+          </div>
+        </div>
+      </div>
+      <div id="usosMixturaInfo"></div>
+      <div class="field hidden" id="usosCatField">
+        <label>2. Categoria</label>
+        <select id="usosCat" onchange="usosPaso2()"><option value="">Selecciona una categoria</option></select>
+      </div>
+      <div class="field hidden" id="usosRubroField">
+        <label>3. Rubro</label>
+        <select id="usosRubro" onchange="usosPaso3()"><option value="">Selecciona un rubro</option></select>
+      </div>
+      <div class="hidden" id="usosConsultarBtn" style="margin-top: 8px;">
+        <button class="btn btn-primary" onclick="buscarReferencias()">Ver resultado de uso</button>
+      </div>
+      <div id="usosResult"></div>
+    </div>
+
+    <!--
+      PAGINA 4: Documentacion
+      Resume que servicio externo usa cada modulo del frontend.
+    -->
+    <div class="page" id="page-docs">
+      <h2>Documentacion</h2>
+      <p class="subtitle">Servicios utilizados en cada pestana</p>
+      <div style="padding: 14px 18px; background: var(--accent-dim); border: 1px solid rgba(0, 229, 160, 0.18); border-radius: 10px; margin-bottom: 28px; font-size: 13px; color: var(--dim); line-height: 1.7;">
+        <strong style="color: var(--accent)">Implementacion</strong><br>
+        La app consume servicios oficiales a traves de un proxy server-side para evitar exponer credenciales en el navegador.<br>
+        Si algun servicio autenticado no esta disponible, el flujo usa fallbacks publicos cuando es posible.
+      </div>
+      <h3 style="font-family: var(--font-mono); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); margin-top: 24px; margin-bottom: 12px;">SMP</h3>
+      <p style="font-size: 13px; color: var(--dim); margin-bottom: 8px;"><strong style="color: var(--text)">Geocoder Callejero</strong> - Obtiene SMP, barrio y comuna a partir de una direccion cuando el servicio esta disponible.</p>
+      <p style="font-size: 13px; color: var(--dim); margin-bottom: 6px;"><strong style="color: var(--text)">USIG Normalizar</strong> - Normaliza direccion y devuelve codigo de calle y altura para continuar el flujo por servicios publicos.</p>
+      <a href="https://servicios.usig.buenosaires.gob.ar/normalizar/?direccion=Franco%202400&geocodificar=true&srid=4326" target="_blank" rel="noreferrer" style="display: block; font-size: 12px; color: var(--accent); margin-bottom: 16px; word-break: break-all; font-family: var(--font-mono);">servicios.usig.buenosaires.gob.ar/normalizar/...</a>
+      <p style="font-size: 13px; color: var(--dim); margin-bottom: 6px;"><strong style="color: var(--text)">EPOK Catastro - Datos de parcela</strong> - Superficie, frente, fondo, partida matriz y puertas.</p>
+      <a href="https://epok.buenosaires.gob.ar/catastro/parcela/?codigo_calle=6052&altura=2400" target="_blank" rel="noreferrer" style="display: block; font-size: 12px; color: var(--accent); margin-bottom: 16px; word-break: break-all; font-family: var(--font-mono);">epok.buenosaires.gob.ar/catastro/parcela/...</a>
+      <p style="font-size: 13px; color: var(--dim); margin-bottom: 20px;"><strong style="color: var(--text)">Calles validas y alturas</strong> - Valida calles y muestra rangos de altura habilitados cuando el servicio autenticado esta disponible.</p>
+      <h3 style="font-family: var(--font-mono); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); margin-top: 24px; margin-bottom: 12px;">Edificabilidad</h3>
+      <p style="font-size: 13px; color: var(--dim); margin-bottom: 6px;"><strong style="color: var(--text)">EPOK CUR3D - Seccion edificabilidad</strong> - Proteccion patrimonial, distritos, altura maxima, FOT y mas.</p>
+      <a href="https://epok.buenosaires.gob.ar/cur3d/seccion_edificabilidad/?smp=017-001-036D" target="_blank" rel="noreferrer" style="display: block; font-size: 12px; color: var(--accent); margin-bottom: 16px; word-break: break-all; font-family: var(--font-mono);">epok.buenosaires.gob.ar/cur3d/seccion_edificabilidad/...</a>
+      <p style="font-size: 13px; color: var(--dim); margin-bottom: 6px;"><strong style="color: var(--text)">EPOK CUR3D - Mixtura de usos</strong> - Area de mixtura de la parcela.</p>
+      <a href="https://epok.buenosaires.gob.ar/cur3d/mixtura_usos/?smp=017-022-018" target="_blank" rel="noreferrer" style="display: block; font-size: 12px; color: var(--accent); margin-bottom: 20px; word-break: break-all; font-family: var(--font-mono);">epok.buenosaires.gob.ar/cur3d/mixtura_usos/...</a>
+      <h3 style="font-family: var(--font-mono); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); margin-top: 24px; margin-bottom: 12px;">Usos</h3>
+      <p style="font-size: 13px; color: var(--dim); margin-bottom: 6px;"><strong style="color: var(--text)">EPOK CUR3D - Categorias</strong> - Las categorias del Cuadro de Usos.</p>
+      <a href="https://epok.buenosaires.gob.ar/cur3d/categorias/" target="_blank" rel="noreferrer" style="display: block; font-size: 12px; color: var(--accent); margin-bottom: 16px; word-break: break-all; font-family: var(--font-mono);">epok.buenosaires.gob.ar/cur3d/categorias/</a>
+      <p style="font-size: 13px; color: var(--dim); margin-bottom: 6px;"><strong style="color: var(--text)">EPOK CUR3D - Rubros</strong> - Rubros disponibles para una categoria y mixtura.</p>
+      <a href="https://epok.buenosaires.gob.ar/cur3d/cuadrosdeuso/rubros/?categoria=1&mixtura=2" target="_blank" rel="noreferrer" style="display: block; font-size: 12px; color: var(--accent); margin-bottom: 16px; word-break: break-all; font-family: var(--font-mono);">epok.buenosaires.gob.ar/cur3d/cuadrosdeuso/rubros/...</a>
+      <p style="font-size: 13px; color: var(--dim); margin-bottom: 6px;"><strong style="color: var(--text)">EPOK CUR3D - Referencias</strong> - Requisitos y observaciones para el rubro seleccionado.</p>
+      <a href="https://epok.buenosaires.gob.ar/cur3d/cuadrosdeuso/referencias/?categoria=1&mixtura=2&rubro=169" target="_blank" rel="noreferrer" style="display: block; font-size: 12px; color: var(--accent); margin-bottom: 16px; word-break: break-all; font-family: var(--font-mono);">epok.buenosaires.gob.ar/cur3d/cuadrosdeuso/referencias/...</a>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <div class="bnav-inner">
+      <button class="tab active" data-page="smp"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>SMP</button>
+      <button class="tab" data-page="edif"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 11V3H7v4H3v14h8v-4h2v4h8V11h-4zM7 19H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm4 4H9v-2h2v2zm0-4H9v-2h2v2zm0-4H9V5h2v2zm4 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V5h2v2zm4 8h-2v-2h2v2zm0-4h-2v-2h2v2z"/></svg>Edificabilidad</button>
+      <button class="tab" data-page="usos"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>Usos</button>
+      <button class="tab" data-page="docs"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>Docs</button>
+    </div>
+  </nav>
+
+  <script>
+    // Estado global del frontend
+    const API = '/api';
+    let edifMode = 'dir';
+    let usosMode = 'dir';
+    const usosState = { mixtura: null, smp: null };
+    const autocompleteState = {};
+
+    // Activa la pagina SPA correspondiente y sincroniza los tabs
+    function setActivePage(page) {
+      document.querySelectorAll('.page').forEach((pageNode) => {
+        pageNode.classList.remove('active');
+      });
+
+      document.querySelectorAll('.tab').forEach((tabNode) => {
+        tabNode.classList.toggle('active', tabNode.dataset.page === page);
+      });
+
+      document.getElementById('page-' + page).classList.add('active');
+    }
+
+    document.getElementById('navTabs').addEventListener('click', (event) => {
+      const button = event.target.closest('.tab');
+      if (!button) return;
+      setActivePage(button.dataset.page);
+    });
+
+    document.getElementById('bottomNav').addEventListener('click', (event) => {
+      const button = event.target.closest('.tab');
+      if (!button) return;
+      setActivePage(button.dataset.page);
+    });
+
+    // Enter dentro de un input dispara el primer boton primario de la pagina
+    document.querySelectorAll('input').forEach((input) => {
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          const primaryButton = input.closest('.page').querySelector('.btn-primary');
+          if (primaryButton) primaryButton.click();
+        }
+      });
+    });
+
+    // Click afuera de un campo: cerrar sugerencias abiertas
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.field')) {
+        ['smpSuggestions', 'edifSuggestions', 'usosSuggestions'].forEach(hideSuggestions);
+      }
+    });
+
+    /*
+      apiCall(endpoint, params)
+      ------------------------------------------------------------------------
+      endpoint: nombre logico del proxy, por ejemplo "parcela" o "geocoder"
+      params: objeto plano que se serializa a query string
+      retorna: JSON parseado
+    */
+    async function apiCall(endpoint, params) {
+      const queryString = new URLSearchParams(params || {}).toString();
+      const response = await fetch(API + '/' + endpoint + (queryString ? '?' + queryString : ''));
+
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status);
+      }
+
+      return response.json();
+    }
+
+    // Helpers de normalizacion de texto
+    function normalizeSpaces(value) {
+      return (value || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function extractDigits(value) {
+      const match = String(value || '').match(/\d+/);
+      return match ? match[0] : '';
+    }
+
+    /*
+      Convierte entradas como:
+      - "Yatay 22"
+      - "22 Yatay"
+      en candidatos { calle, altura }.
+    */
+    function parseDireccionCandidates(raw) {
+      const normalized = normalizeSpaces(raw);
+      if (!normalized) return [];
+
+      const parts = normalized.split(' ');
+      const numberIndexes = [];
+
+      parts.forEach((part, index) => {
+        if (/\d/.test(part)) numberIndexes.push(index);
+      });
+
+      if (!numberIndexes.length) return [];
+
+      const picks =
+        numberIndexes[0] === numberIndexes[numberIndexes.length - 1]
+          ? [numberIndexes[0]]
+          : [numberIndexes[0], numberIndexes[numberIndexes.length - 1]];
+
+      const seen = {};
+
+      return picks
+        .map((index) => {
+          const altura = extractDigits(parts[index]);
+          const calle = normalizeSpaces(parts.filter((_, currentIndex) => currentIndex !== index).join(' '));
+          const key = calle.toLowerCase() + '|' + altura;
+
+          if (!calle || !altura || seen[key]) return null;
+          seen[key] = true;
+          return { calle, altura };
+        })
+        .filter(Boolean);
+    }
+
+    function getStreetQuery(raw) {
+      const normalized = normalizeSpaces(raw);
+      if (!normalized) return '';
+      return normalizeSpaces(normalized.replace(/\d+/g, ' '));
+    }
+
+    function getPreferredHeight(raw) {
+      const candidates = parseDireccionCandidates(raw);
+      return candidates.length ? candidates[0].altura : extractDigits(raw);
+    }
+
+    // Uniforma la estructura de la respuesta del callejero
+    function getCallesFromResponse(response) {
+      const data = response && response.data ? response.data : response;
+      return data && Array.isArray(data.calles) ? data.calles : [];
+    }
+
+    // Busca el mejor nombre de calle posible en respuestas heterogeneas
+    function getStreetLabel(calle, query) {
+      const direct = normalizeSpaces(
+        calle.nombre ||
+        calle.nombre_oficial ||
+        calle.nombre_calle ||
+        calle.calle ||
+        calle.calle_nombre ||
+        calle.via_nombre ||
+        calle.descripcion ||
+        ''
+      );
+
+      if (direct) return direct;
+
+      const normalizedQuery = (query || '').toLowerCase();
+      const stringValues = Object.keys(calle || {})
+        .map((key) => ({
+          key: key.toLowerCase(),
+          value: normalizeSpaces(typeof calle[key] === 'string' ? calle[key] : ''),
+        }))
+        .filter((item) => item.value);
+
+      const preferred = stringValues.find((item) => {
+        return (
+          (item.key.includes('nombre') || item.key.includes('calle') || item.key.includes('via')) &&
+          (!normalizedQuery || item.value.toLowerCase().includes(normalizedQuery))
+        );
+      });
+
+      if (preferred) return preferred.value;
+
+      const fuzzy = stringValues.find((item) => {
+        return !normalizedQuery || item.value.toLowerCase().includes(normalizedQuery);
+      });
+
+      return fuzzy ? fuzzy.value : '';
+    }
+
+    // Toma la respuesta del callejero y extrae rangos min/max sin duplicados
+    function collectStreetRanges(calles) {
+      const seen = {};
+      const ranges = [];
+
+      (calles || []).forEach((calle) => {
+        (calle.alturas_validas || []).forEach((range) => {
+          const min = Number(range.min);
+          const max = Number(range.max);
+          const key = min + ':' + max;
+
+          if (!isFinite(min) || !isFinite(max) || seen[key]) return;
+          seen[key] = true;
+          ranges.push({ min, max });
+        });
+      });
+
+      ranges.sort((a, b) => a.min - b.min);
+      return ranges;
+    }
+
+    function isHeightInRanges(altura, ranges) {
+      const value = Number(altura);
+      return ranges.some((range) => value >= range.min && value <= range.max);
+    }
+
+    function formatRangeLabel(range) {
+      return range.min === range.max ? String(range.min) : range.min + ' - ' + range.max;
+    }
+
+    function formatSuggestionRanges(ranges) {
+      if (!ranges || !ranges.length) return 'No se obtuvieron rangos';
+      return ranges.slice(0, 3).map(formatRangeLabel).join(' · ') + (ranges.length > 3 ? ' ...' : '');
+    }
+
+    // Helpers de render
+    function loading(element) {
+      element.innerHTML = '<div class="loading"><div class="spinner"></div>Consultando...</div>';
+    }
+
+    function showError(element, message) {
+      element.innerHTML = '<div class="error-msg">' + message + '</div>';
+    }
+
+    function kvRow(key, val, cls) {
+      if (val === null || val === undefined || val === '') return '';
+      return (
+        '<div class="kv">' +
+          '<span class="kv-key">' + key + '</span>' +
+          '<span class="kv-val ' + (cls || '') + '">' + val + '</span>' +
+        '</div>'
+      );
+    }
+
+    function jsonBlock(data, id) {
+      return (
+        '<button class="json-toggle" onclick="var el=document.getElementById(\'' + id + '\');el.style.display=el.style.display===\'block\'?\'none\':\'block\'">Ver JSON crudo</button>' +
+        '<div class="json-box" id="' + id + '">' + JSON.stringify(data, null, 2) + '</div>'
+      );
+    }
+
+    function fmtVal(value) {
+      if (value === null || value === undefined) return '';
+      if (Array.isArray(value) || typeof value === 'object') return JSON.stringify(value);
+      return String(value);
+    }
+
+    function fmtLiteral(value) {
+      if (value === null || value === undefined) return 'null';
+      if (value === '') return '""';
+      return String(value);
+    }
+
+    function renderStreetRanges(info) {
+      if (!info) return '';
+
+      let html = '<div class="result" style="margin-top:16px"><div class="result-header">Alturas validas</div><div class="result-body">';
+
+      if (info.rangeStatus === 'ok' && info.ranges.length) {
+        html += kvRow('Calle validada', info.calle || '(sin datos)', 'highlight');
+        html += kvRow('Altura ingresada', info.altura || '(sin datos)', info.heightValid === false ? 'highlight' : '');
+        html += '<div class="range-chips">';
+        info.ranges.forEach((range) => {
+          html += '<span class="range-chip">' + formatRangeLabel(range) + '</span>';
+        });
+        html += '</div>';
+      } else {
+        html += '<div style="color:var(--dim)">No se obtuvieron rangos de la calle.</div>';
+      }
+
+      return html + '</div></div>';
+    }
+
+    function buildDireccionErrorHtml(message, info) {
+      return '<div class="error-msg">' + message + '</div>' + renderStreetRanges(info);
+    }
+
+    // Recompone "calle + altura" o "altura + calle" segun el orden que ingreso el usuario
+    function buildSuggestedInput(raw, street) {
+      const height = getPreferredHeight(raw);
+      const startsWithHeight = /^\d/.test(normalizeSpaces(raw));
+
+      if (!height) return street;
+      return startsWithHeight ? height + ' ' + street : street + ' ' + height;
+    }
+
+    function hideSuggestions(id) {
+      const list = document.getElementById(id);
+      if (!list) return;
+      list.innerHTML = '';
+      list.classList.add('hidden');
+    }
+
+    // suggestions: [{ street, rangesText }]
+    function renderSuggestions(inputId, listId, suggestions) {
+      const input = document.getElementById(inputId);
+      const list = document.getElementById(listId);
+
+      if (!suggestions.length) {
+        hideSuggestions(listId);
+        return;
+      }
+
+      list.innerHTML = suggestions
+        .map((item) => {
+          return (
+            '<button type="button" class="suggest-item" data-street="' + item.street.replace(/"/g, '&quot;') + '">' +
+              '<span class="suggest-main">' + item.street + '</span>' +
+              '<span class="suggest-sub">' + item.rangesText + '</span>' +
+            '</button>'
+          );
+        })
+        .join('');
+
+      list.classList.remove('hidden');
+
+      list.querySelectorAll('.suggest-item').forEach((button) => {
+        button.addEventListener('click', () => {
+          input.value = buildSuggestedInput(input.value, button.dataset.street);
+          hideSuggestions(listId);
+          input.focus();
+        });
+      });
+    }
+
+    /*
+      setupAutocomplete(inputId, listId)
+      ------------------------------------------------------------------------
+      En cada input asociado:
+      - espera 250 ms despues del ultimo cambio
+      - extrae solo la calle
+      - llama a /api/callejero
+      - muestra sugerencias con rangos
+    */
+    function setupAutocomplete(inputId, listId) {
+      const input = document.getElementById(inputId);
+      autocompleteState[inputId] = { timer: null, requestId: 0 };
+
+      input.addEventListener('input', () => {
+        const state = autocompleteState[inputId];
+        clearTimeout(state.timer);
+
+        state.timer = setTimeout(async () => {
+          const query = getStreetQuery(input.value);
+
+          if (query.length < 2) {
+            hideSuggestions(listId);
+            return;
+          }
+
+          const requestId = ++state.requestId;
+
+          try {
+            const response = await apiCall('callejero', { calle: query });
+
+            // Ignora respuestas viejas si el usuario ya disparo otra consulta
+            if (requestId !== state.requestId) return;
+
+            const calles = getCallesFromResponse(response);
+            const items = [];
+            const seen = {};
+
+            calles.forEach((calle) => {
+              const street = getStreetLabel(calle, query);
+              if (!street || seen[street]) return;
+
+              seen[street] = true;
+              items.push({
+                street: street,
+                rangesText: formatSuggestionRanges(collectStreetRanges([calle])),
+              });
+            });
+
+            if (!items.length && calles.length) {
+              items.push({
+                street: query.toUpperCase(),
+                rangesText: 'Calle valida',
+              });
+            }
+
+            renderSuggestions(inputId, listId, items.slice(0, 8));
+          } catch (error) {
+            hideSuggestions(listId);
+          }
+        }, 250);
+      });
+
+      input.addEventListener('focus', () => {
+        if (getStreetQuery(input.value).length >= 2) {
+          input.dispatchEvent(new Event('input'));
+        }
+      });
+
+      input.addEventListener('blur', () => {
+        setTimeout(() => hideSuggestions(listId), 150);
+      });
+    }
+
+    /*
+      resolveDireccionInput(raw)
+      ------------------------------------------------------------------------
+      1. Convierte texto libre en candidatos { calle, altura }.
+      2. Prueba cada candidato contra callejero.
+      3. Guarda rangos y valida la altura.
+      4. Si la calle existe pero la altura no entra en rango, lanza error.
+    */
+    async function resolveDireccionInput(raw) {
+      const normalized = normalizeSpaces(raw);
+      const candidates = parseDireccionCandidates(normalized);
+
+      if (!candidates.length) {
+        throw new Error('Ingresa una direccion valida, por ejemplo "Yatay 22" o "22 Yatay".');
+      }
+
+      let selected = null;
+      let selectedInfo = null;
+
+      for (const candidate of candidates) {
+        const info = {
+          input: normalized,
+          calle: candidate.calle,
+          altura: candidate.altura,
+          rangeStatus: 'unavailable',
+          ranges: [],
+          heightValid: null,
+          raw: null,
+        };
+
+        try {
+          const callejeroResp = await apiCall('callejero', { calle: candidate.calle });
+          const calles = getCallesFromResponse(callejeroResp);
+
+          info.raw = callejeroResp;
+          info.calles = calles;
+          info.ranges = collectStreetRanges(calles);
+          info.rangeStatus = info.ranges.length ? 'ok' : 'empty';
+          info.heightValid = info.ranges.length ? isHeightInRanges(candidate.altura, info.ranges) : null;
+
+          if (calles.length) {
+            selected = candidate;
+            selectedInfo = info;
+            break;
+          }
+
+          if (!selectedInfo) selectedInfo = info;
+        } catch (error) {
+          info.error = error.message;
+          if (!selectedInfo) selectedInfo = info;
+        }
+      }
+
+      if (!selected) {
+        selected = candidates[0];
+        if (!selectedInfo) {
+          selectedInfo = {
+            input: normalized,
+            calle: selected.calle,
+            altura: selected.altura,
+            rangeStatus: 'unavailable',
+            ranges: [],
+            heightValid: null,
+            raw: null,
+          };
+        }
+      }
+
+      selectedInfo.calle = selected.calle;
+      selectedInfo.altura = selected.altura;
+      selectedInfo.direccion = selected.calle + ' ' + selected.altura;
+
+      if (selectedInfo.rangeStatus === 'ok' && selectedInfo.heightValid === false) {
+        const error = new Error('Se ingreso un valor de altura no valido. Revisar alturas validas para la calle.');
+        error.code = 'INVALID_HEIGHT_RANGE';
+        error.streetInfo = selectedInfo;
+        throw error;
+      }
+
+      return selectedInfo;
+    }
+
+    /*
+      fetchSmpDataFromDireccion(raw)
+      ------------------------------------------------------------------------
+      Es el flujo principal de la app.
+      Estrategia:
+      1. Validar direccion con callejero.
+      2. Intentar geocoder directo.
+      3. Si no devuelve SMP, hacer fallback:
+         normalizar -> parcela
+      4. Si hace falta, completar datos catastrales consultando parcela otra vez.
+    */
+    async function fetchSmpDataFromDireccion(raw) {
+      const streetInfo = await resolveDireccionInput(raw);
+      const direccion = streetInfo.direccion;
+
+      let geo = null;
+      let data = {};
+      let extra = {};
+      let smp = '';
+
+      try {
+        const geoResp = await apiCall('geocoder', { direccion: direccion });
+        geo = geoResp.data || geoResp;
+        if (geo && geo.smp) smp = geo.smp;
+      } catch (error) {
+        // El geocoder es opcional; si falla, el flujo sigue con fallback
+      }
+
+      if (!smp) {
+        const normalizedAddress = await apiCall('normalizar', { direccion: direccion });
+
+        if (!normalizedAddress.direccionesNormalizadas || !normalizedAddress.direccionesNormalizadas.length) {
+          const error = new Error('Direccion no encontrada: ' + direccion);
+          error.streetInfo = streetInfo;
+          throw error;
+        }
+
+        const cabaResults = normalizedAddress.direccionesNormalizadas.filter((result) => {
+          return (
+            (result.cod_partido || '').toLowerCase() === 'caba' ||
+            (result.nombre_partido || '').toLowerCase() === 'caba'
+          );
+        });
+
+        const best = cabaResults[0] || normalizedAddress.direccionesNormalizadas[0];
+        const codigoCalle = best.cod_calle || best.codigo_calle;
+        const altura = best.altura;
+
+        let parcela = null;
+
+        try {
+          parcela = await apiCall('parcela', {
+            codigo_calle: codigoCalle,
+            altura: altura,
+          });
+        } catch (error) {}
+
+        if (!parcela || !parcela.smp) {
+          try {
+            parcela = await apiCall('parcela', {
+              codigo_calle: codigoCalle,
+              altura: altura,
+              aprox: '',
+            });
+          } catch (error) {}
+        }
+
+        if (parcela && parcela.smp) {
+          smp = parcela.smp;
+          geo = {
+            smp: smp,
+            direccion: best.direccion,
+            barrio: parcela.barrio,
+            comuna: parcela.comuna,
+          };
+          data = Object.assign({}, parcela);
+        }
+      }
+
+      if (!smp) {
+        const error = new Error('No se encontro SMP para ' + direccion);
+        error.streetInfo = streetInfo;
+        throw error;
+      }
+
+      if (geo && !data.smp) {
+        try {
+          if (geo.codCalle_1 && geo.altura) {
+            extra = await apiCall('parcela', {
+              codigo_calle: geo.codCalle_1,
+              altura: geo.altura,
+            });
+          }
+
+          if (!extra || !extra.smp) {
+            extra = await apiCall('parcela', { smp: smp });
+          }
+        } catch (error) {
+          extra = {};
+        }
+
+        data = Object.assign({}, extra || {}, geo);
+      } else if (geo) {
+        data = Object.assign({}, data, geo);
+      }
+
+      return { smp, geo, data, extra, streetInfo };
+    }
+
+    async function resolverSMP(raw) {
+      const result = await fetchSmpDataFromDireccion(raw);
+      return result.smp;
+    }
+
+    // Alterna entre modo "por direccion" y "por SMP"
+    function toggleEdifMode(mode) {
+      edifMode = mode;
+      document.getElementById('edifModeDir').classList.toggle('active', mode === 'dir');
+      document.getElementById('edifModeSmp').classList.toggle('active', mode === 'smp');
+      document.getElementById('edifInputDir').classList.toggle('hidden', mode !== 'dir');
+      document.getElementById('edifInputSmp').classList.toggle('hidden', mode !== 'smp');
+    }
+
+    function toggleUsosMode(mode) {
+      usosMode = mode;
+      document.getElementById('usosModeDir').classList.toggle('active', mode === 'dir');
+      document.getElementById('usosModeSmp').classList.toggle('active', mode === 'smp');
+      document.getElementById('usosInputDir').classList.toggle('hidden', mode !== 'dir');
+      document.getElementById('usosInputSmp').classList.toggle('hidden', mode !== 'smp');
+    }
+
+    // Acciones rapidas desde botones de resultado
+    function copiarSMP(smp) {
+      if (smp) navigator.clipboard.writeText(smp);
+    }
+
+    function irEdif(smp) {
+      if (!smp) return;
+      document.getElementById('edifSmp').value = smp;
+      toggleEdifMode('smp');
+      setActivePage('edif');
+      buscarEdif();
+    }
+
+    function irUsos(smp) {
+      if (!smp) return;
+      document.getElementById('usosSmP').value = smp;
+      toggleUsosMode('smp');
+      setActivePage('usos');
+      usosPaso1();
+    }
+
+    /*
+      buildSmpResultHtml(resolved)
+      ------------------------------------------------------------------------
+      resolved: salida de fetchSmpDataFromDireccion()
+      Se usa para pintar la tarjeta completa de SMP.
+    */
+    function buildSmpResultHtml(resolved) {
+      const smp = resolved.smp;
+      const geo = resolved.geo;
+      const data = resolved.data;
+      const extra = resolved.extra;
+      const streetInfo = resolved.streetInfo;
+      const sec = smp.split('-')[0] || '';
+      const mza = smp.split('-')[1] || '';
+      const par = smp.split('-')[2] || '';
+
+      return (
+        '<div class="result">' +
+          '<div class="result-header">Resultado - ' + (data.direccion || streetInfo.direccion) + '</div>' +
+          '<div class="result-body">' +
+            '<div class="smp-big">' +
+              '<div class="block"><div class="lbl">Seccion</div><div class="val">' + sec + '</div></div>' +
+              '<div class="block"><div class="lbl">Manzana</div><div class="val">' + mza + '</div></div>' +
+              '<div class="block"><div class="lbl">Parcela</div><div class="val">' + par + '</div></div>' +
+            '</div>' +
+            '<div class="kv"><span class="kv-key">SMP completa</span><span class="kv-val highlight" style="display:flex;align-items:center;gap:8px">' +
+              smp +
+              ' <button class="btn-copy" onclick="copiarSMP(\'' + smp + '\');this.textContent=\'OK\';var btn=this;setTimeout(function(){btn.textContent=\'Copiar\'},1000)" style="padding:3px 10px;font-size:11px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--sky);cursor:pointer;font-family:inherit">Copiar</button>' +
+            '</span></div>' +
+            renderStreetRanges(streetInfo) +
+            kvRow('Direccion', data.direccion || streetInfo.direccion) +
+            kvRow('Barrio', data.barrio) +
+            kvRow('Comuna', data.comuna) +
+            kvRow('Partida Matriz', data.pdamatriz || data.partida_matriz) +
+            kvRow('Superficie total', data.superficie_total ? data.superficie_total + ' m2' : '') +
+            kvRow('Sup. cubierta', data.superficie_cubierta ? data.superficie_cubierta + ' m2' : '') +
+            kvRow('Frente', data.frente ? data.frente + ' m' : '') +
+            kvRow('Fondo', data.fondo ? data.fondo + ' m' : '') +
+            kvRow('Prop. horizontal', data.propiedad_horizontal) +
+            kvRow('Pisos s/rasante', data.pisos_sobre_rasante) +
+            kvRow('Unid. funcionales', data.unidades_funcionales) +
+            kvRow('Puertas', data.cantidad_puertas) +
+            kvRow('Fuente', data.fuente) +
+            '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">' +
+              '<button class="btn btn-ghost" onclick="copiarSMP(\'' + smp + '\')">Copiar SMP</button>' +
+              '<button class="btn btn-ghost" onclick="irEdif(\'' + smp + '\')">Ver edificabilidad -&gt;</button>' +
+              '<button class="btn btn-ghost" onclick="irUsos(\'' + smp + '\')">Ver usos -&gt;</button>' +
+            '</div>' +
+            jsonBlock({ geocoder: geo, epok: extra, callejero: streetInfo.raw }, 'smpJson') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    async function buscarSMP() {
+      const raw = document.getElementById('smpDireccion').value;
+      if (!normalizeSpaces(raw)) return;
+
+      const output = document.getElementById('smpResult');
+      loading(output);
+
+      try {
+        output.innerHTML = buildSmpResultHtml(await fetchSmpDataFromDireccion(raw));
+      } catch (error) {
+        output.innerHTML = buildDireccionErrorHtml('Error: ' + error.message, error.streetInfo);
+      }
+    }
+
+    /*
+      buscarEdif()
+      ------------------------------------------------------------------------
+      Si entra direccion:
+      - resuelve SMP primero
+      Luego consulta edificabilidad y mixtura en paralelo.
+    */
+    async function buscarEdif() {
+      let smp = '';
+      const output = document.getElementById('edifResult');
+
+      if (edifMode === 'dir') {
+        const direccion = document.getElementById('edifDireccion').value;
+        if (!normalizeSpaces(direccion)) return;
+        loading(output);
+
+        try {
+          smp = await resolverSMP(direccion);
+          document.getElementById('edifSmp').value = smp;
+        } catch (error) {
+          output.innerHTML = buildDireccionErrorHtml('Error: ' + error.message, error.streetInfo);
+          return;
+        }
+      } else {
+        smp = document.getElementById('edifSmp').value.trim();
+        if (!smp) return;
+        loading(output);
+      }
+
+      document.getElementById('edifCopyBtn').style.display = '';
+      document.getElementById('edifUsosBtn').style.display = '';
+      document.getElementById('edifCopyBtn').onclick = () => copiarSMP(smp);
+      document.getElementById('edifUsosBtn').onclick = () => irUsos(smp);
+
+      try {
+        const [edif, mix] = await Promise.all([
+          apiCall('edificabilidad', { smp }).catch(() => null),
+          apiCall('mixtura', { smp }).catch(() => null),
+        ]);
+
+        let html = '<div class="result"><div class="result-header">Edificabilidad - ' + smp + '</div><div class="result-body"><div style="margin-bottom:16px">' + kvRow('SMP', smp, 'highlight');
+
+        if (mix) {
+          const mixName = { 1: 'Baja (1)', 2: 'Media A (2)', 3: 'Media B (3)', 4: 'Alta (4)' };
+          let mixDisplay = '';
+
+          if (mix.usos && Array.isArray(mix.usos)) {
+            const value = mix.usos.find((item) => item > 0) || mix.usos[0];
+            mixDisplay = mixName[value] || String(value);
+          } else {
+            const mixValue = mix.mixtura || mix.mixtura_usos || mix;
+            mixDisplay = typeof mixValue === 'object' ? JSON.stringify(mixValue) : (mixName[mixValue] || String(mixValue));
+          }
+
+          html += kvRow('MIXTURA', mixDisplay, 'highlight');
+        }
+
+        if (edif && typeof edif === 'object') {
+          let memo = null;
+          let modelba = null;
+          let distritoEsp = null;
+          let distritoAgr = null;
+
+          memo = edif.memo !== undefined ? edif.memo : null;
+          modelba = edif.modelba !== undefined ? edif.modelba : null;
+
+          if (Array.isArray(edif.distrito_especial)) {
+            const found = edif.distrito_especial.find((item) => item.distrito_especifico || item.distrito_agrupado) || edif.distrito_especial[0];
+            if (found) {
+              distritoEsp = found.distrito_especifico !== undefined ? found.distrito_especifico : null;
+              distritoAgr = found.distrito_agrupado !== undefined ? found.distrito_agrupado : null;
+            }
+          } else if (edif.distrito_especifico !== undefined) {
+            distritoEsp = edif.distrito_especifico;
+            distritoAgr = edif.distrito_agrupado;
+          }
+
+          html +=
+            kvRow('MEMO', fmtLiteral(memo), 'highlight') +
+            kvRow('MODELBA', fmtLiteral(modelba), 'highlight') +
+            kvRow('DISTRITO AGRUPADO', fmtLiteral(distritoAgr), 'highlight') +
+            kvRow('DISTRITO ESPECIFICO', fmtLiteral(distritoEsp), 'highlight');
+        }
+
+        html += '</div>';
+
+        if (edif && typeof edif === 'object') {
+          const skip = ['distritos', 'distrito_especial', 'distrito_especifico', 'distrito_agrupado', 'catalogacion', 'memo', 'modelba'];
+          Object.keys(edif).forEach((key) => {
+            if (skip.includes(key) || edif[key] === null || edif[key] === undefined) return;
+            html += kvRow(key, fmtVal(edif[key]));
+          });
+        }
+
+        if (!edif && !mix) {
+          html += '<div style="color:var(--dim);padding:8px 0">No se encontraron datos para este SMP.</div>';
+        }
+
+        html += jsonBlock({ edificabilidad: edif, mixtura: mix }, 'edifJson') + '</div></div>';
+        output.innerHTML = html;
+      } catch (error) {
+        showError(output, 'Error: ' + error.message);
+      }
+    }
+
+    async function usosPaso1() {
+      let smp = '';
+      document.getElementById('usosCatField').classList.add('hidden');
+      document.getElementById('usosRubroField').classList.add('hidden');
+      document.getElementById('usosConsultarBtn').classList.add('hidden');
+      document.getElementById('usosResult').innerHTML = '';
+
+      const info = document.getElementById('usosMixturaInfo');
+
+      if (usosMode === 'dir') {
+        const direccion = document.getElementById('usosDireccion').value;
+        if (!normalizeSpaces(direccion)) return;
+        info.innerHTML = '<div class="loading"><div class="spinner"></div>Resolviendo direccion...</div>';
+
+        try {
+          smp = await resolverSMP(direccion);
+          document.getElementById('usosSmP').value = smp;
+        } catch (error) {
+          info.innerHTML = buildDireccionErrorHtml('Error: ' + error.message, error.streetInfo);
+          return;
+        }
+      } else {
+        smp = document.getElementById('usosSmP').value.trim();
+        if (!smp) return;
+      }
+
+      info.innerHTML = '<div class="loading"><div class="spinner"></div>Consultando mixtura...</div>';
+
+      try {
+        const [mix, cats] = await Promise.all([apiCall('mixtura', { smp }), apiCall('categorias', {})]);
+        const mixName = { 1: 'Baja (1)', 2: 'Media A (2)', 3: 'Media B (3)', 4: 'Alta (4)' };
+        let mixVal = null;
+
+        usosState.smp = smp;
+
+        if (mix && mix.usos && Array.isArray(mix.usos)) {
+          mixVal = mix.usos.find((value) => value > 0) || mix.usos[0];
+        } else if (mix && (mix.mixtura || mix.mixtura_usos)) {
+          mixVal = mix.mixtura || mix.mixtura_usos;
+        }
+
+        usosState.mixtura = mixVal;
+
+        info.innerHTML =
+          '<div class="result" style="margin-bottom:16px"><div class="result-body" style="padding:12px 16px">' +
+            kvRow('SMP', smp, 'highlight') +
+            kvRow('MIXTURA', mixName[mixVal] || String(mixVal), 'highlight') +
+          '</div></div>';
+
+        const catSelect = document.getElementById('usosCat');
+        const catList = Array.isArray(cats) ? cats : (cats.categorias || []);
+
+        catSelect.innerHTML =
+          '<option value="">- Selecciona una categoria -</option>' +
+          catList.map((category) => {
+            return '<option value="' + (category.id || category.categoria_id) + '">' + (category.nombre || category.categoria) + '</option>';
+          }).join('');
+
+        document.getElementById('usosCatField').classList.remove('hidden');
+      } catch (error) {
+        info.innerHTML = '<div class="error-msg">Error: ' + error.message + '</div>';
+      }
+    }
+
+    async function usosPaso2() {
+      const categoria = document.getElementById('usosCat').value;
+      const rubroField = document.getElementById('usosRubroField');
+      const rubroSelect = document.getElementById('usosRubro');
+
+      rubroField.classList.add('hidden');
+      document.getElementById('usosConsultarBtn').classList.add('hidden');
+      document.getElementById('usosResult').innerHTML = '';
+
+      if (!categoria || !usosState.mixtura) return;
+
+      rubroSelect.innerHTML = '<option value="">Cargando rubros...</option>';
+      rubroField.classList.remove('hidden');
+
+      try {
+        const rubros = await apiCall('rubros', { categoria: categoria, mixtura: usosState.mixtura });
+        const list = Array.isArray(rubros) ? rubros : (rubros.rubros || []);
+
+        if (!list.length) {
+          rubroSelect.innerHTML = '<option value="">Sin rubros para esta combinacion</option>';
+          return;
+        }
+
+        rubroSelect.innerHTML =
+          '<option value="">- Selecciona un rubro -</option>' +
+          list.map((rubro) => {
+            const value = rubro.id || rubro.rubro_id || rubro.rubro;
+            const text = rubro.nombre || rubro.descripcion || rubro.rubro;
+            const suffix = rubro.referencia || rubro.estado ? ' [' + (rubro.referencia || rubro.estado) + ']' : '';
+            return '<option value="' + value + '">' + value + '. ' + text + suffix + '</option>';
+          }).join('');
+      } catch (error) {
+        rubroSelect.innerHTML = '<option value="">Error: ' + error.message + '</option>';
+      }
+    }
+
+    function usosPaso3() {
+      const rubro = document.getElementById('usosRubro').value;
+      document.getElementById('usosConsultarBtn').classList.toggle('hidden', !rubro);
+      document.getElementById('usosResult').innerHTML = '';
+    }
+
+    async function buscarReferencias() {
+      const categoria = document.getElementById('usosCat').value;
+      const rubro = document.getElementById('usosRubro').value;
+      const output = document.getElementById('usosResult');
+
+      if (!categoria || !rubro || !usosState.mixtura) {
+        showError(output, 'Completa los 3 pasos primero.');
+        return;
+      }
+
+      loading(output);
+
+      try {
+        const refs = await apiCall('referencias', {
+          categoria: categoria,
+          mixtura: usosState.mixtura,
+          rubro: rubro,
+        });
+
+        let html =
+          '<div class="result"><div class="result-header">Resultado - Categoria ' + categoria + ' / Mixtura ' + usosState.mixtura + ' / Rubro ' + rubro + '</div><div class="result-body">';
+
+        if (typeof refs === 'object' && !Array.isArray(refs)) {
+          Object.keys(refs).forEach((key) => {
+            html += kvRow(key.replace(/_/g, ' '), fmtVal(refs[key]) || '(vacio)');
+          });
+        } else if (Array.isArray(refs)) {
+          if (!refs.length) {
+            html += '<div style="color:var(--dim)">Sin referencias para esta combinacion.</div>';
+          }
+
+          refs.forEach((item) => {
+            html += '<div style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)">';
+            Object.keys(item).forEach((key) => {
+              html += kvRow(key.replace(/_/g, ' '), fmtVal(item[key]) || '(vacio)');
+            });
+            html += '</div>';
+          });
+        }
+
+        html += jsonBlock(refs, 'refsJson') + '</div></div>';
+        output.innerHTML = html;
+      } catch (error) {
+        showError(output, 'Error: ' + error.message);
+      }
+    }
+
+    // Inicializacion final
+    document.getElementById('usosSmP').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') usosPaso1();
+    });
+
+    setupAutocomplete('smpDireccion', 'smpSuggestions');
+    setupAutocomplete('edifDireccion', 'edifSuggestions');
+    setupAutocomplete('usosDireccion', 'usosSuggestions');
+  </script>
+</body>
+</html>

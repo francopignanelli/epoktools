@@ -1,0 +1,13 @@
+{
+  "name": "epok-tools",
+  "version": "2.1.0",
+  "description": "Herramientas de consulta catastral y geográfica para CABA",
+  "scripts": {
+    "dev": "netlify dev",
+    "dev:local": "node server.js",
+    "build": "echo 'No build step needed'"
+  },
+  "dependencies": {
+    "@netlify/functions": "^2.4.0"
+  }
+}
