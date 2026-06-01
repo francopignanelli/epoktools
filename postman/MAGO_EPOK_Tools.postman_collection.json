@@ -1,0 +1,383 @@
+{
+  "info": {
+    "name": "MAGO - EPOK Tools API",
+    "_postman_id": "8b9b62ef-1e0f-4c7f-9c8f-epoktools0001",
+    "description": "Local API tests for MAGO / EPOK Tools. Start the app locally before running this collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3456", "type": "string" },
+    { "key": "direccion", "value": "Yatay 22", "type": "string" },
+    { "key": "calle", "value": "Yatay", "type": "string" },
+    { "key": "codigoCalle", "value": "26002", "type": "string" },
+    { "key": "altura", "value": "22", "type": "string" },
+    { "key": "smp", "value": "017-001-036D", "type": "string" },
+    { "key": "seccion", "value": "017", "type": "string" },
+    { "key": "manzana", "value": "001", "type": "string" },
+    { "key": "parcela", "value": "036D", "type": "string" },
+    { "key": "pm", "value": "179128", "type": "string" },
+    { "key": "srid", "value": "4326", "type": "string" },
+    { "key": "categoria", "value": "1", "type": "string" },
+    { "key": "mixtura", "value": "2", "type": "string" },
+    { "key": "rubro", "value": "169", "type": "string" },
+    { "key": "textoBusqueda", "value": "obelisco", "type": "string" },
+    { "key": "x", "value": "-58.4280785519586", "type": "string" },
+    { "key": "y", "value": "-34.614084135740676", "type": "string" },
+    { "key": "radio", "value": "100", "type": "string" },
+    { "key": "objectId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Smoke tests - core services",
+      "item": [
+        {
+          "name": "Normalizar direccion",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/normalizar?direccion={{direccion}}&maxOptions=3",
+            "description": "Normalizes an address and returns street code, height and coordinates."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+                  "pm.test('Returns normalized addresses', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('direccionesNormalizadas');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Callejero",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/callejero?calle={{calle}}",
+            "description": "Validates a street name using the authenticated Callejero service through the proxy."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+                  "pm.test('Response is JSON', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Geocoder",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/geocoder?direccion={{direccion}}",
+            "description": "Resolves an address into cadastral data, including SMP when available."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+                  "pm.test('Returns data object', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('data');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Parcela por SMP",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/parcela?smp={{smp}}",
+            "description": "Gets parcel information from an SMP."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+                  "pm.test('Returns SMP', function () { pm.expect(pm.response.json()).to.have.property('smp'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Parcela por codigo calle y altura",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/parcela?codigo_calle={{codigoCalle}}&altura={{altura}}",
+            "description": "Gets parcel information from street code and height."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+                  "pm.test('Response is JSON', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Geometria",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/geometria?smp={{smp}}&srid={{srid}}",
+            "description": "Gets parcel geometry."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+                  "pm.test('Response is JSON', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SMP index",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/smp?seccion={{seccion}}&manzana={{manzana}}&parcela={{parcela}}&srid={{srid}}",
+            "description": "Looks up parcel records by seccion, manzana and parcela."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+                  "pm.test('Response is JSON', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Partida matriz",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pm?pm={{pm}}&srid={{srid}}",
+            "description": "Looks up parcel records by partida matriz."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+                  "pm.test('Response is JSON', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mixtura",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/mixtura?smp={{smp}}",
+            "description": "Gets the land-use mixture level for an SMP."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+                  "pm.test('Returns usos array', function () { pm.expect(pm.response.json()).to.have.property('usos'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edificabilidad",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/edificabilidad?smp={{smp}}",
+            "description": "Gets buildability, zoning and protection data for an SMP."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+                  "pm.test('Contains catalogacion object', function () { pm.expect(pm.response.json()).to.have.property('catalogacion'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Categorias de usos",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categorias",
+            "description": "Gets use categories."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+                  "pm.test('Response is JSON', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rubros",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/rubros?categoria={{categoria}}&mixtura={{mixtura}}",
+            "description": "Gets allowed rubros for category and mixture."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+                  "pm.test('Response is JSON', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Referencias",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/referencias?categoria={{categoria}}&mixtura={{mixtura}}&rubro={{rubro}}",
+            "description": "Gets requirements/references for a selected rubro."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
+                  "pm.test('Response is JSON', function () { pm.response.to.be.json; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Optional services - inspect manually",
+      "item": [
+        {
+          "name": "Buscar",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/buscar?texto={{textoBusqueda}}&limit=3",
+            "description": "General EPOK search. The upstream service may return 301 through the local proxy."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx or expected redirect', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201, 204, 301, 302]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get categorias general",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/getCategorias",
+            "description": "General EPOK categories. The upstream service may return 301 through the local proxy."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx or expected redirect', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201, 204, 301, 302]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get object content",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/getObjectContent?id={{objectId}}",
+            "description": "Gets content for an EPOK object id. Replace objectId with a real id from Buscar."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx, 3xx, or a meaningful client error', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201, 204, 301, 302, 400, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reverse geocoder lugares",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/reverseGeocoderLugares?x={{x}}&y={{y}}&srid={{srid}}&radio={{radio}}",
+            "description": "Gets nearby places for a coordinate. The upstream service may return 301 through the local proxy."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 2xx or expected redirect', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201, 204, 301, 302]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
