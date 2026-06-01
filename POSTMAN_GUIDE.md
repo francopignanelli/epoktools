@@ -64,6 +64,25 @@ en realidad ejecuta:
 http://localhost:3456/api/edificabilidad?smp=017-001-036D
 ```
 
+Importante: las variables no cambian solas solo porque escribas otra direccion, salvo que un test de Postman las actualice.
+
+En esta coleccion, algunas requests ya guardan datos automaticamente:
+
+| Request | Variables que actualiza |
+| --- | --- |
+| Normalizar direccion | `calle`, `codigoCalle`, `altura`, `x`, `y`, `srid` |
+| Geocoder | `smp` |
+| Parcela por SMP | `smp`, `seccion`, `manzana`, `parcela`, `pm`, `x`, `y` |
+| Parcela por codigo calle y altura | `smp`, `seccion`, `manzana`, `parcela`, `pm`, `x`, `y` |
+
+Por eso, si cambias `direccion`, conviene correr el flujo en orden:
+
+1. **Normalizar direccion**
+2. **Parcela por codigo calle y altura**
+3. **Edificabilidad**
+4. **Mixtura**
+5. **Rubros** y **Referencias**, si estas probando usos
+
 ## 5. Como correr una prueba
 
 1. Abrir la coleccion.

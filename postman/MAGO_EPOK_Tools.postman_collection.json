@@ -47,6 +47,18 @@
                   "pm.test('Returns normalized addresses', function () {",
                   "  const json = pm.response.json();",
                   "  pm.expect(json).to.have.property('direccionesNormalizadas');",
+                  "  const first = (json.direccionesNormalizadas || [])[0];",
+                  "  pm.expect(first).to.exist;",
+                  "  if (first) {",
+                  "    pm.collectionVariables.set('calle', first.nombre_calle || '');",
+                  "    pm.collectionVariables.set('codigoCalle', String(first.cod_calle || first.codigo_calle || ''));",
+                  "    pm.collectionVariables.set('altura', String(first.altura || ''));",
+                  "    if (first.coordenadas) {",
+                  "      pm.collectionVariables.set('x', String(first.coordenadas.x || ''));",
+                  "      pm.collectionVariables.set('y', String(first.coordenadas.y || ''));",
+                  "      if (first.coordenadas.srid) pm.collectionVariables.set('srid', String(first.coordenadas.srid));",
+                  "    }",
+                  "  }",
                   "});"
                 ]
               }
@@ -90,6 +102,8 @@
                   "pm.test('Returns data object', function () {",
                   "  const json = pm.response.json();",
                   "  pm.expect(json).to.have.property('data');",
+                  "  const data = json.data || {};",
+                  "  if (data.smp) pm.collectionVariables.set('smp', String(data.smp).toUpperCase());",
                   "});"
                 ]
               }
@@ -110,7 +124,19 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
-                  "pm.test('Returns SMP', function () { pm.expect(pm.response.json()).to.have.property('smp'); });"
+                  "pm.test('Returns SMP', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('smp');",
+                  "  pm.collectionVariables.set('smp', String(json.smp).toUpperCase());",
+                  "  if (json.seccion) pm.collectionVariables.set('seccion', String(json.seccion));",
+                  "  if (json.manzana) pm.collectionVariables.set('manzana', String(json.manzana));",
+                  "  if (json.parcela) pm.collectionVariables.set('parcela', String(json.parcela));",
+                  "  if (json.pdamatriz) pm.collectionVariables.set('pm', String(json.pdamatriz));",
+                  "  if (Array.isArray(json.centroide)) {",
+                  "    pm.collectionVariables.set('x', String(json.centroide[0]));",
+                  "    pm.collectionVariables.set('y', String(json.centroide[1]));",
+                  "  }",
+                  "});"
                 ]
               }
             }
@@ -130,7 +156,19 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 2xx', function () { pm.expect(pm.response.code).to.be.within(200, 299); });",
-                  "pm.test('Response is JSON', function () { pm.response.to.be.json; });"
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.response.to.be.json;",
+                  "  const json = pm.response.json();",
+                  "  if (json.smp) pm.collectionVariables.set('smp', String(json.smp).toUpperCase());",
+                  "  if (json.seccion) pm.collectionVariables.set('seccion', String(json.seccion));",
+                  "  if (json.manzana) pm.collectionVariables.set('manzana', String(json.manzana));",
+                  "  if (json.parcela) pm.collectionVariables.set('parcela', String(json.parcela));",
+                  "  if (json.pdamatriz) pm.collectionVariables.set('pm', String(json.pdamatriz));",
+                  "  if (Array.isArray(json.centroide)) {",
+                  "    pm.collectionVariables.set('x', String(json.centroide[0]));",
+                  "    pm.collectionVariables.set('y', String(json.centroide[1]));",
+                  "  }",
+                  "});"
                 ]
               }
             }
