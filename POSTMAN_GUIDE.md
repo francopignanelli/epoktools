@@ -149,3 +149,37 @@ Postman no necesita tus credenciales.
 Postman llama a tu servidor local, y el servidor local usa las credenciales guardadas en `.env`.
 
 Por eso nunca pegamos las credenciales dentro de Postman.
+
+## 10. Probar URLs originales directas
+
+La carpeta **Original services - direct URLs** no usa tu app local.
+Cada request pega directamente al servicio original, por ejemplo:
+
+```text
+https://epok.buenosaires.gob.ar/cur3d/seccion_edificabilidad/?smp=017-001-036D
+```
+
+Esto sirve para comparar:
+
+| Si falla en tu app local pero funciona directo | El problema probablemente esta en tu proxy/app |
+| --- | --- |
+| Si falla directo y tambien falla en tu app | El problema probablemente esta en el servicio externo o en los parametros |
+
+Hay una diferencia importante:
+
+- Los servicios publicos directos pueden probarse sin credenciales.
+- Los servicios **GCBA Callejero** y **GCBA Geocoder** directos necesitan `client_id` y `client_secret`.
+
+Para esos dos, la coleccion trae variables vacias:
+
+```text
+callejeroClientId
+callejeroClientSecret
+geocoderClientId
+geocoderClientSecret
+```
+
+Si las completas, hacelo solo en tu Postman local.
+No exportes ni subas una coleccion con esas variables cargadas.
+
+Si Postman muestra un error de certificado SSL al probar Callejero o Geocoder directo, puede pasar por el certificado del servicio original. En ese caso, para esa prueba puntual, revisa la opcion de Postman **SSL certificate verification**.
